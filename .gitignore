@@ -1,0 +1,33 @@
+# Raw field data — sensitive speaker recordings & source annotation files.
+# These stay ONLY on /N/project/CoRSAL/Monpa_ASR (this machine), never pushed to GitHub.
+*.wav
+*.eaf
+*.pfsx
+*.flextext
+*.xlsx
+
+# Generated data artifacts (large, reproducible from raw data + scripts — not versioned)
+prep/clips_wav16k/
+prep/clips_wav16k_*/
+track_a_omniasr/checkpoints/
+track_a_omniasr/manifests/
+track_b_phoneme/checkpoints/
+**/checkpoint-*/
+*.pt
+*.safetensors
+*.bin
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+*.egg-info/
+
+# Logs / job output
+*.out
+*.err
+slurm-*.out
+wandb/
+
+# OS / editor cruft
+.DS_Store
