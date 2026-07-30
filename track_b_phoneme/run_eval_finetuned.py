@@ -12,7 +12,7 @@ from transformers import Wav2Vec2ForCTC, Wav2Vec2Processor
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "prep"))
-from phone_tokenize import is_unclear  # noqa: E402
+from phone_tokenize import flatten_phones, is_unclear  # noqa: E402
 from score import score, write_results  # noqa: E402
 
 DATA_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -60,7 +60,9 @@ def main():
         pred_ids = torch.argmax(logits, dim=-1)
         surrogate_hyp = processor.batch_decode(pred_ids)[0]
         hyps.append(decode_surrogates(surrogate_hyp))
-        refs.append(" ".join(w for w in r["ipa_text"].split()))  # reference stays raw IPA words for readability
+        # Same phone tokenizer + flat (word-boundary-dropped) join as decode_surrogates(),
+        # so jiwer.wer below is a genuine phone-level PER, not a word-vs-phone granularity mismatch.
+        refs.append(flatten_phones(r["ipa_text"]))
 
     overall = score(refs, hyps)
     per_rec = per_recording_score(rows, hyps, refs)

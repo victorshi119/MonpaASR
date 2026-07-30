@@ -18,6 +18,7 @@ import argparse
 import csv
 import json
 import os
+import shutil
 import sys
 
 import numpy as np
@@ -116,6 +117,8 @@ def main():
     out_dir = os.path.join(args.output_dir, model_tag)
     os.makedirs(out_dir, exist_ok=True)
     processor.save_pretrained(out_dir)
+    # run_eval_finetuned.py reads phone_map.json from checkpoint_dir, not VOCAB_DIR.
+    shutil.copy(os.path.join(VOCAB_DIR, "phone_map.json"), os.path.join(out_dir, "phone_map.json"))
 
     model = Wav2Vec2ForCTC.from_pretrained(
         args.base_model,

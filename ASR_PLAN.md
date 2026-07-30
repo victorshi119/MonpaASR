@@ -190,6 +190,6 @@ For every baseline and fine-tuned checkpoint, report on the held-out recording(s
 - [x] Track A2: `omniASR_LLM_7B_ZS` zero-shot in-context baseline (WER/CER)
 - [x] Track A3: fine-tune `omniASR_CTC_300M_v2` (from `ctc-finetune-guarani.yaml` template), eval
 - [x] Track B1: `wav2vec2-xlsr-53-espeak-cv-ft` zero-shot baseline (PER/CER)
-- [ ] Track B2: build Monpa IPA `vocab.json`, fine-tune `Wav2Vec2ForCTC`, eval
+- [x] Track B2: build Monpa IPA `vocab.json`, fine-tune `Wav2Vec2ForCTC`, eval
 - [x] Consolidate results table across all 4 systems + both baselines → `prep/RESULTS.md`
 - [ ] Write up recommendation: is fine-tuning worth it here, or is zero-shot in-context (A2) the more reliable near-term system?

@@ -2,12 +2,12 @@
 #SBATCH -J monpa_phoneme_ft
 #SBATCH -A r01360
 #SBATCH --qos=allocated
-#SBATCH -p gpu
+#SBATCH -p gpu-interactive
 #SBATCH -N 1
 #SBATCH --ntasks-per-node=1
 #SBATCH --gpus-per-node=1
 #SBATCH --mem=64G
-#SBATCH -t 04:00:00
+#SBATCH -t 03:59:00
 #SBATCH -o %x.%j.out
 #SBATCH -e %x.%j.err
 

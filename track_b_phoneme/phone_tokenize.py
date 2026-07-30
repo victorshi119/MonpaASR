@@ -34,6 +34,13 @@ def is_unclear(text):
     return UNCLEAR_MARKER in text
 
 
+def flatten_phones(text):
+    """IPA text -> flat space-joined phone string (word boundaries dropped),
+    tie-bar-safe. Matches the granularity of decode_surrogates() output, so
+    ref/hyp can be scored as a genuine phone-level PER via jiwer.wer."""
+    return " ".join(p for word_phones in tokenize_text(text) for p in word_phones)
+
+
 def tokenize_word(word):
     """Split one whitespace-delimited word into a list of atomic phone strings."""
     phones = []
