@@ -15,7 +15,12 @@ import sys
 
 import soundfile as sf
 import torch
-from transformers import Wav2Vec2ForCTC, Wav2Vec2Processor
+from transformers import (
+    Wav2Vec2FeatureExtractor,
+    Wav2Vec2ForCTC,
+    Wav2Vec2PhonemeCTCTokenizer,
+    Wav2Vec2Processor,
+)
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "prep"))
 from score import load_tsv, score, write_results  # noqa: E402
@@ -48,7 +53,18 @@ def main():
 
     device = "cuda" if torch.cuda.is_available() else "cpu"
     print(f"Loading {MODEL_ID} on {device} ...")
-    processor = Wav2Vec2Processor.from_pretrained(MODEL_ID)
+    # Wav2Vec2PhonemeCTCTokenizer.from_pretrained() tries to init an espeak-ng
+    # backend (for phonemizing raw text) and, on this cluster, has no espeak-ng
+    # binary available -- it fails silently and returns False instead of the
+    # tokenizer. We only need it to decode predicted phone ids back to phone
+    # strings, not to phonemize text, so build it directly with
+    # do_phonemize=False to skip the espeak backend entirely.
+    from huggingface_hub import hf_hub_download
+
+    vocab_path = hf_hub_download(MODEL_ID, "vocab.json")
+    feature_extractor = Wav2Vec2FeatureExtractor.from_pretrained(MODEL_ID)
+    tokenizer = Wav2Vec2PhonemeCTCTokenizer(vocab_path, do_phonemize=False)
+    processor = Wav2Vec2Processor(feature_extractor=feature_extractor, tokenizer=tokenizer)
     model = Wav2Vec2ForCTC.from_pretrained(MODEL_ID).to(device).eval()
 
     hyps = []
