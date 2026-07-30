@@ -1,0 +1,27 @@
+# Evaluate the fine-tuned Monpa CTC checkpoint (see ctc-finetune-monpa.yaml)
+# on dev+test in one pass, using the raw local checkpoint (path+family)
+# instead of a registered model card.
+
+model:
+  # NativeModelCheckpointLoader.supports_path() requires `path` to directly
+  # contain a `pp_00/` subdir, so this must be the step's `model/` dir, not
+  # the step dir itself.
+  path: /N/project/CoRSAL/Monpa_ASR/track_a_omniasr/checkpoints/ws_1.dabcf44f/checkpoints/step_3000/model
+  family: wav2vec2_asr
+
+tokenizer:
+  name: "omniASR_tokenizer_v1"
+
+dataset:
+  name: "monpa_only_manifest"
+  valid_split: "dev,test"
+  storage_mode: "MANIFEST"
+  task_mode: "ASR"
+  manifest_storage_config:
+    read_text: true
+  asr_task_config:
+    max_audio_len: 960_000
+    max_num_elements: 7_680_000
+    batch_shuffle_window: 1
+    normalize_audio: true
+    example_shuffle_window: 500

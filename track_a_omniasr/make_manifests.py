@@ -18,7 +18,7 @@ OUT_DIR = os.path.join(os.path.dirname(__file__), "manifests")
 
 def main():
     os.makedirs(OUT_DIR, exist_ok=True)
-    for split, fs2_split in [("train", "train"), ("dev", "dev")]:
+    for split, fs2_split in [("train", "train"), ("dev", "dev"), ("test", "test")]:
         with open(os.path.join(SPLITS_DIR, f"{split}.tsv"), encoding="utf-8") as f:
             rows = list(csv.DictReader(f, delimiter="\t"))
 
