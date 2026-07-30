@@ -2,12 +2,13 @@
 #
 # Adapted from the Guarani precedent
 # (/N/slate/wencshi/omnilingual-asr/workflows/recipes/wav2vec2/asr/configs/ctc-finetune-guarani.yaml),
-# but with num_steps cut ~17x (300 vs 5000) and much more frequent
-# validation/checkpointing: Monpa train split is only ~305 utterances /
-# 15.8 min, vs Guarani's ~11k utterances / 38.6h, so the recipe's default
-# step count would just memorize the training set many times over. Watch
-# dev WER/CER (track_a_omniasr/baseline scoring) and stop earlier if it
-# starts climbing.
+# with much more frequent validation/checkpointing than its 5000-step
+# default: Monpa train split is only ~305 utterances / 15.8 min, vs
+# Guarani's ~11k utterances / 38.6h, so watch dev WER/CER and use an
+# earlier checkpoint if it starts climbing rather than trusting the final
+# step. num_steps=300 was tried first and was still improving steadily at
+# cutoff (WER 100%->94.7%, monotonic every eval) -- each run is only ~4 min
+# wall clock here, so bumped to 3000 to find where it actually plateaus.
 
 model:
   name: "omniASR_CTC_300M_v2"
@@ -46,10 +47,15 @@ trainer:
     num_batches: 1
 
 regime:
-  num_steps: 300
-  validate_every_n_steps: 25
-  validate_after_n_steps: 25
-  checkpoint_every_n_steps: 25
-  checkpoint_after_n_steps: 25
-  publish_metrics_every_n_steps: 25
-  publish_metrics_after_n_steps: 25
+  # First attempt at num_steps: 300 was still improving steadily at cutoff
+  # (CTC loss 289->107, WER 100%->94.7%, UER 82.7%->40.2%, monotonic every
+  # eval) -- clearly undertrained, not overfit. Each 300-step run only took
+  # ~4 min wall clock on this hardware, so there's ample room to go further;
+  # bumped 10x and will watch for where dev WER actually plateaus/inflects.
+  num_steps: 3000
+  validate_every_n_steps: 100
+  validate_after_n_steps: 100
+  checkpoint_every_n_steps: 100
+  checkpoint_after_n_steps: 100
+  publish_metrics_every_n_steps: 100
+  publish_metrics_after_n_steps: 100
