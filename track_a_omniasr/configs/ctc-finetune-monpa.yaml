@@ -25,7 +25,11 @@ dataset:
     max_num_elements: 7_680_000 # max ~8x 60s samples
     batch_shuffle_window: 1
     normalize_audio: true
-    example_shuffle_window: 0
+    # Guarani's template used 0 ("no shuffling"), but the recipe code actually
+    # asserts example_shuffle_window > 0 unconditionally (OOM guard against
+    # shuffling huge corpora). Our train split is only 305 utterances, so a
+    # window that covers the whole split is a safe full shuffle, not a risk.
+    example_shuffle_window: 500
 
 tokenizer:
   name: "omniASR_tokenizer_v1"
