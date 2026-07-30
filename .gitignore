@@ -11,6 +11,7 @@ prep/clips_wav16k/
 prep/clips_wav16k_*/
 track_a_omniasr/checkpoints/
 track_a_omniasr/manifests/
+track_a_omniasr/eval_ctc_finetuned/
 track_b_phoneme/checkpoints/
 **/checkpoint-*/
 *.pt

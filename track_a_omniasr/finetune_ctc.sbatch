@@ -16,6 +16,7 @@ export HF_HOME=/N/project/CoRSAL/.hf
 
 cd /N/slate/wencshi/omnilingual-asr
 PY=/N/slate/wencshi/conda_envs/omniasr_fairseq2/bin/python
+export SSL_CERT_FILE=$($PY -c "import certifi; print(certifi.where())")
 
 OUTPUT_DIR=/N/project/CoRSAL/Monpa_ASR/track_a_omniasr/checkpoints
 mkdir -p "$OUTPUT_DIR"

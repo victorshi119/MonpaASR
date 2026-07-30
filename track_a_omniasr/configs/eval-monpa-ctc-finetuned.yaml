@@ -3,6 +3,13 @@
 # instead of a registered model card.
 
 model:
+  # When both `name` and `path` are set, fairseq2 uses `path` for weights but
+  # does NOT use `name` to resolve the arch (logged warning: "model.path takes
+  # precedence") -- it silently falls back to the wav2vec2_asr family's
+  # generic default arch (768-dim/12-layer/32-vocab), which mismatches this
+  # checkpoint's actual shape. Must set `arch` explicitly instead; 300m_v2 is
+  # omniASR_CTC_300M_v2's registered model_arch (rc_models_v2.yaml).
+  arch: 300m_v2
   # NativeModelCheckpointLoader.supports_path() requires `path` to directly
   # contain a `pp_00/` subdir, so this must be the step's `model/` dir, not
   # the step dir itself.
