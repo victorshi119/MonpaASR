@@ -192,4 +192,4 @@ For every baseline and fine-tuned checkpoint, report on the held-out recording(s
 - [x] Track B1: `wav2vec2-xlsr-53-espeak-cv-ft` zero-shot baseline (PER/CER)
 - [x] Track B2: build Monpa IPA `vocab.json`, fine-tune `Wav2Vec2ForCTC`, eval
 - [x] Consolidate results table across all 4 systems + both baselines → `prep/RESULTS.md`
-- [ ] Write up recommendation: is fine-tuning worth it here, or is zero-shot in-context (A2) the more reliable near-term system?
+- [x] Write up recommendation: is fine-tuning worth it here, or is zero-shot in-context (A2) the more reliable near-term system? → `prep/RESULTS.md`
