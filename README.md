@@ -38,6 +38,47 @@ short, cheap fine-tuning run on our Monpa data.
 *(Error rates above 100% are possible — the model can insert extra wrong
 words, not just get real ones wrong.)*
 
+### Demo: model output vs. the gold (human) transcript
+
+These are real examples from the held-out test recording (`20241121_022_01`)
+— i.e. the model never saw these clips during training. Same 4 utterances
+shown in both scripts so you can compare directly. **Bold** marks where the
+model's output differs from the gold transcript.
+
+**Track A — romanized text (fine-tuned `omniASR_CTC_300M_v2`)**
+
+| Gold | Model prediction |
+|---|---|
+| da otso tamchiti zi nge betang phom naimo thek ni | da otso tamchiti zi nge betang **phum naimi thyek** ni |
+| mak baksar naik | mak **baksa** naik |
+| totpalar thong | **totbalar** thong |
+| oya noum nge | **o yanom ni** |
+
+**Track B — IPA phones (fine-tuned `wav2vec2-xlsr-53-espeak-cv-ft`)**
+
+| Gold | Model prediction |
+|---|---|
+| d a o t͡s o t a m t͡ʃ i t i z i ŋ e b e t a ŋ pʰ o m n ə i m o tʰ e k n i | d a o t͡s o t a m t͡ʃ i t i z i ŋ e b **i** t a ŋ **tʰ** o m n ə i m **a** tʰ e k n i |
+| m a k b ə k s ə r n ə i k | **n** a k b **a** k s **a** r n **e** k |
+| t o t p a l a r tʰ o ŋ | t o t p a l a r tʰ o **m** |
+| o j a n o u m ŋ e | **õ** o j a **d a** m |
+
+A few things worth noticing:
+- The 3rd example (`totpalar thong`) shows Track B nearly perfect (one phone
+  off: `ŋ`→`m`) while Track A gets one letter wrong (`p`→`b`) — both close,
+  consistent with their ~21%/~50% error rates.
+- The 4th example (`oya noum nge`) is a near-total miss in both tracks — a
+  reminder that these are averages, not guarantees, and some short/quiet
+  utterances still come out badly wrong.
+- Most errors are substitutions of acoustically similar sounds (`p`/`b`,
+  `n`/`m`), not wild guesses — the kind of error a human transcriber can spot
+  and fix quickly, which is exactly the "drafting aid" use case above.
+
+More examples: full hypothesis-vs-reference dumps for every test utterance
+are in `track_b_phoneme/baseline/*_test_hyps.tsv` (Track B) and
+`track_a_omniasr/eval_ctc_finetuned/*/transcriptions/` (Track A, gitignored
+— regenerate via `track_a_omniasr/eval_ctc.sbatch`).
+
 **Headline finding: fine-tuning helps a lot, in both tracks, every time we
 tested it.** With so little data, we didn't trust a single train/test split,
 so every fine-tuned number above was cross-validated 6 ways — each of the 6
