@@ -1,0 +1,42 @@
+# LORO CV fold: held-out recording 20240506_014_02 is dev, all other 5 recordings are train.
+# Same hyperparams as configs/ctc-finetune-monpa.yaml (see that file for rationale).
+model:
+  name: "omniASR_CTC_300M_v2"
+
+dataset:
+  name: "monpa_loro_20240506_014_02"
+  train_split: "train"
+  valid_split: "dev"
+  storage_mode: "MANIFEST"
+  task_mode: "ASR"
+  manifest_storage_config:
+    read_text: true
+  asr_task_config:
+    max_audio_len: 960_000
+    max_num_elements: 7_680_000
+    batch_shuffle_window: 1
+    normalize_audio: true
+    example_shuffle_window: 500
+
+tokenizer:
+  name: "omniASR_tokenizer_v1"
+
+optimizer:
+  config:
+    lr: 1e-05
+
+trainer:
+  freeze_encoder_for_n_steps: 0
+  mixed_precision:
+    dtype: "torch.bfloat16"
+  grad_accumulation:
+    num_batches: 1
+
+regime:
+  num_steps: 3000
+  validate_every_n_steps: 100
+  validate_after_n_steps: 100
+  checkpoint_every_n_steps: 500
+  checkpoint_after_n_steps: 500
+  publish_metrics_every_n_steps: 100
+  publish_metrics_after_n_steps: 100

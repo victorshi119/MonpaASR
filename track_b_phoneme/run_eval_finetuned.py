@@ -35,7 +35,8 @@ def per_recording_score(rows, hyps, refs):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--checkpoint_dir", required=True)
-    ap.add_argument("--split", default="test", choices=["dev", "test"])
+    ap.add_argument("--split", default="test")
+    ap.add_argument("--out_dir", default=OUT_DIR)
     args = ap.parse_args()
 
     with open(os.path.join(args.checkpoint_dir, "phone_map.json"), encoding="utf-8") as f:
@@ -67,14 +68,14 @@ def main():
     overall = score(refs, hyps)
     per_rec = per_recording_score(rows, hyps, refs)
     model_tag = os.path.basename(args.checkpoint_dir.rstrip("/"))
-    os.makedirs(OUT_DIR, exist_ok=True)
+    os.makedirs(args.out_dir, exist_ok=True)
     write_results(
-        os.path.join(OUT_DIR, f"b2_finetuned_{model_tag}_{args.split}.md"),
+        os.path.join(args.out_dir, f"b2_finetuned_{model_tag}_{args.split}.md"),
         per_rec,
         overall,
         extra_header=f"# B2: fine-tuned {model_tag}, {args.split} split (WER col=PER, phone-level)",
     )
-    with open(os.path.join(OUT_DIR, f"b2_finetuned_{model_tag}_{args.split}_hyps.tsv"), "w", encoding="utf-8") as f:
+    with open(os.path.join(args.out_dir, f"b2_finetuned_{model_tag}_{args.split}_hyps.tsv"), "w", encoding="utf-8") as f:
         for r, ref, h in zip(rows, refs, hyps):
             f.write(f"{r['utt_id']}\t{ref}\t{h}\n")
 

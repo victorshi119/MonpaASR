@@ -90,20 +90,29 @@ def main():
     ap.add_argument("--base_model", default="facebook/wav2vec2-xlsr-53-espeak-cv-ft")
     ap.add_argument("--output_dir", default=os.path.join(os.path.dirname(__file__), "checkpoints"))
     ap.add_argument("--num_train_epochs", type=float, default=100)
+    ap.add_argument("--train_split", default="train")
+    ap.add_argument("--dev_split", default="dev")
+    ap.add_argument(
+        "--vocab_dir",
+        default=VOCAB_DIR,
+        help="Vocab is rebuilt from --train_split each run; must be fold-specific "
+        "(not the shared default) when running multiple folds concurrently, or "
+        "concurrent writers race on the same vocab.json/phone_map.json.",
+    )
     args = ap.parse_args()
 
-    train_rows = load_rows("train")
-    dev_rows = load_rows("dev")
+    train_rows = load_rows(args.train_split)
+    dev_rows = load_rows(args.dev_split)
 
     pv = PhoneVocab.from_texts([r["ipa_text"] for r in train_rows])
-    os.makedirs(VOCAB_DIR, exist_ok=True)
-    with open(os.path.join(VOCAB_DIR, "vocab.json"), "w", encoding="utf-8") as f:
+    os.makedirs(args.vocab_dir, exist_ok=True)
+    with open(os.path.join(args.vocab_dir, "vocab.json"), "w", encoding="utf-8") as f:
         json.dump(pv.to_vocab_json(), f, ensure_ascii=False, indent=2)
-    with open(os.path.join(VOCAB_DIR, "phone_map.json"), "w", encoding="utf-8") as f:
+    with open(os.path.join(args.vocab_dir, "phone_map.json"), "w", encoding="utf-8") as f:
         json.dump(pv.surrogate_to_phone, f, ensure_ascii=False, indent=2)
 
     tokenizer = Wav2Vec2CTCTokenizer(
-        os.path.join(VOCAB_DIR, "vocab.json"),
+        os.path.join(args.vocab_dir, "vocab.json"),
         unk_token="[UNK]",
         pad_token="[PAD]",
         word_delimiter_token="|",
@@ -117,8 +126,8 @@ def main():
     out_dir = os.path.join(args.output_dir, model_tag)
     os.makedirs(out_dir, exist_ok=True)
     processor.save_pretrained(out_dir)
-    # run_eval_finetuned.py reads phone_map.json from checkpoint_dir, not VOCAB_DIR.
-    shutil.copy(os.path.join(VOCAB_DIR, "phone_map.json"), os.path.join(out_dir, "phone_map.json"))
+    # run_eval_finetuned.py reads phone_map.json from checkpoint_dir, not vocab_dir.
+    shutil.copy(os.path.join(args.vocab_dir, "phone_map.json"), os.path.join(out_dir, "phone_map.json"))
 
     model = Wav2Vec2ForCTC.from_pretrained(
         args.base_model,

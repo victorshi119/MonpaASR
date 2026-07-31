@@ -13,6 +13,10 @@ track_a_omniasr/checkpoints/
 track_a_omniasr/manifests/
 track_a_omniasr/eval_ctc_finetuned/
 track_b_phoneme/checkpoints/
+track_a_omniasr/checkpoints_loro/
+track_a_omniasr/manifests_loro/
+track_a_omniasr/eval_ctc_finetuned_loro/
+track_b_phoneme/checkpoints_loro/
 **/checkpoint-*/
 *.pt
 *.safetensors
